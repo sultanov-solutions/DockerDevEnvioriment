@@ -13,7 +13,7 @@ Services:
 
 | Service | Version | Profile | Address |
 |---|---|---|---|
-| Traefik | 3.7.18 | always | `https://traefik.<DOMAIN>/dashboard/` |
+| Traefik | 3.7.18 | always | ports 80 and 443; the dashboard is off |
 | PostgreSQL | 17.12 | `db` | `localhost:5432`, inside the network `postgres:5432` |
 | Redis | 8.10.3 | `db` | `localhost:6379`, inside the network `redis:6379` |
 | RedisInsight | 3.8.0 | `db` | `https://redis.<DOMAIN>` |
@@ -60,13 +60,13 @@ docker compose up -d
 
 Then, on the machine where the browser runs:
 
-1. Add `Storage/Traefik/certs/rootCA.pem` to the trusted root certificates (Firefox keeps its own store, separate from the system one).
+1. Add `Storage/Traefik/ca/rootCA.pem` to the trusted root certificates (Firefox keeps its own store, separate from the system one).
 2. Add the hosts from `mkcert-hosts.txt` to the `hosts` file: `127.0.0.1` if Docker runs on the same machine, otherwise the IP of the machine or VM running Docker.
 
-Check: `https://traefik.alp/dashboard/` opens without a certificate warning.
+Check: `https://portainer.alp` opens without a certificate warning.
 
 Without a shell: copy `.env.example` to `.env`, replace every `__GENERATE__` with your own value
-(`GARAGE_RPC_SECRET`: exactly 64 hex characters), and create the `Storage/Traefik/certs` directory.
+(`GARAGE_RPC_SECRET`: exactly 64 hex characters), and create the `Storage/Traefik/ca` and `Storage/Traefik/certs` directories.
 
 ## Layout
 
@@ -101,6 +101,9 @@ in named Docker volumes rather than in `Storage/`, so they behave the same on ev
 | `SITES_PATH` | the projects folder, used in `include` paths |
 
 Changes to `.env` are applied with `docker compose up -d`.
+
+Database, Redis and AMQP ports are published on `127.0.0.1` only. To open one to another network,
+add a second binding in `docker-compose.override.yml` (sample in `docker-compose.override.example.yml`).
 
 ## Profiles
 
@@ -200,7 +203,7 @@ On shared folders (vboxsf, a Windows drive in WSL) file change events do not arr
 
 ## Certificates
 
-- The local certificate authority and the certificate are in `Storage/Traefik/certs`.
+- The local certificate authority is in `Storage/Traefik/ca`, the certificate in `Storage/Traefik/certs`. Traefik mounts only the second one.
 - `rootCA.pem` is installed as trusted on every machine that opens the sites.
 - Never share `rootCA-key.pem`: it can sign a certificate for any site.
 - Reissue after editing `mkcert-hosts.txt`: `docker compose run --rm mkcert`. Traefik picks up the new certificate on its own; the certificate authority stays the same.
@@ -297,7 +300,7 @@ The environment does not overlap with other compose projects and containers on t
 | Routing | Traefik serves only containers labelled `devenv.traefik=<project>`. The containers carry no `traefik.enable=true` label, so a foreign Traefik does not pick them up |
 | Host ports | the only thing shared between stacks. `init.sh` warns if a port from `.env` is already published by another container; the port is changed in `.env` |
 
-With a non-default `HTTPS_PORT` the addresses include the port: `https://traefik.alp:8443/dashboard/`.
+With a non-default `HTTPS_PORT` the addresses include the port: `https://portainer.alp:8443`.
 
 A second copy of the environment on the same machine: another directory, different `COMPOSE_PROJECT_NAME`,
 `CONTAINER_PREFIX` and ports; `init.sh` picks the subnet itself.

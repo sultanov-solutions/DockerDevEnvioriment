@@ -40,7 +40,7 @@ umask 022
 
 # Create the directories ourselves: otherwise docker creates them as root.
 mkdir -p \
-    "$TRAEFIK_STORAGE_PATH/certs" \
+    "$TRAEFIK_STORAGE_PATH/ca" "$TRAEFIK_STORAGE_PATH/certs" \
     "$PGSQL_STORAGE_PATH/init" "$PGSQL_STORAGE_PATH/tmp" \
     "$SITES_PATH"
 

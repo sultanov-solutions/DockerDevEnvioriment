@@ -13,7 +13,7 @@
 
 | Сервис | Версия | Профиль | Адрес |
 |---|---|---|---|
-| Traefik | 3.7.18 | всегда | `https://traefik.<DOMAIN>/dashboard/` |
+| Traefik | 3.7.18 | всегда | порты 80 и 443; дашборд выключен |
 | PostgreSQL | 17.12 | `db` | `localhost:5432`, в сети `postgres:5432` |
 | Redis | 8.10.3 | `db` | `localhost:6379`, в сети `redis:6379` |
 | RedisInsight | 3.8.0 | `db` | `https://redis.<DOMAIN>` |
@@ -60,13 +60,13 @@ docker compose up -d
 
 Затем на машине, где открыт браузер:
 
-1. Добавить `Storage/Traefik/certs/rootCA.pem` в доверенные корневые сертификаты (Firefox хранит их отдельно от системы).
+1. Добавить `Storage/Traefik/ca/rootCA.pem` в доверенные корневые сертификаты (Firefox хранит их отдельно от системы).
 2. Прописать хосты из `mkcert-hosts.txt` в файл `hosts`: `127.0.0.1`, если Docker на этой же машине, иначе IP машины или виртуалки с Docker.
 
-Проверка: `https://traefik.alp/dashboard/` открывается без предупреждения о сертификате.
+Проверка: `https://portainer.alp` открывается без предупреждения о сертификате.
 
 Без shell: скопировать `.env.example` в `.env`, заменить каждое `__GENERATE__` своим значением
-(`GARAGE_RPC_SECRET`: ровно 64 hex-символа), создать каталог `Storage/Traefik/certs`.
+(`GARAGE_RPC_SECRET`: ровно 64 hex-символа), создать каталоги `Storage/Traefik/ca` и `Storage/Traefik/certs`.
 
 ## Структура
 
@@ -101,6 +101,9 @@ docker compose up -d
 | `SITES_PATH` | папка с проектами, используется в путях `include` |
 
 Изменения в `.env` применяются командой `docker compose up -d`.
+
+Порты баз, Redis и AMQP публикуются только на `127.0.0.1`. Чтобы открыть порт для другой сети,
+добавьте вторую привязку в `docker-compose.override.yml` (пример в `docker-compose.override.example.yml`).
 
 ## Профили
 
@@ -200,7 +203,7 @@ WebSocket через Traefik работает без настроек. Dev-се�
 
 ## Сертификаты
 
-- Локальный центр сертификации и сертификат лежат в `Storage/Traefik/certs`.
+- Локальный центр сертификации лежит в `Storage/Traefik/ca`, сертификат в `Storage/Traefik/certs`. Traefik монтирует только второй каталог.
 - `rootCA.pem` устанавливается в доверенные на каждой машине, с которой открывают сайты.
 - `rootCA-key.pem` никому не передавать: им можно подписать сертификат для любого сайта.
 - Перевыпуск после правки `mkcert-hosts.txt`: `docker compose run --rm mkcert`. Traefik подхватит новый сертификат сам, центр сертификации остаётся прежним.
@@ -297,7 +300,7 @@ docker compose exec shop sh               # shell в контейнере
 | Роутинг | Traefik обслуживает только контейнеры с меткой `devenv.traefik=<проект>`. Метки `traefik.enable=true` у контейнеров нет, поэтому чужой Traefik их не подхватывает |
 | Порты хоста | единственное, что делится между стеками. `init.sh` предупреждает, если порт из `.env` уже опубликован другим контейнером; порт меняется в `.env` |
 
-При нестандартном `HTTPS_PORT` адреса получают порт: `https://traefik.alp:8443/dashboard/`.
+При нестандартном `HTTPS_PORT` адреса получают порт: `https://portainer.alp:8443`.
 
 Второй экземпляр окружения на той же машине: другой каталог, другие `COMPOSE_PROJECT_NAME`,
 `CONTAINER_PREFIX` и порты; подсеть `init.sh` подберёт сам.

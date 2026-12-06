@@ -1,5 +1,4 @@
 # Hosts for the local certificate, one per line. The domain is DOMAIN from .env.
-traefik.alp
 portainer.alp
 redis.alp
 meilisearch.alp
