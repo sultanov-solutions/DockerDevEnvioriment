@@ -1,5 +1,5 @@
 #!/bin/sh
-# First-time setup on a new machine: .env with secrets and the storage directories.
+# First-time setup on a new machine: .env with secrets and the Storage directories.
 # Safe to run again: an existing .env is not overwritten.
 set -eu
 cd "$(dirname "$0")"

@@ -437,7 +437,7 @@ networks:
 
 # Infrastructure data and shared build caches (mounted by projects): named volumes,
 # the same on every OS and with no permission juggling.
-# What people handle by hand stays visible in storage/: certificates and database dumps.
+# What people handle by hand stays visible in Storage/: certificates and database dumps.
 volumes:
   portainer_data:
   redis_data:

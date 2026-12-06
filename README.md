@@ -53,20 +53,20 @@ and that is also where a service is extended (packages, configs, plugins). After
 
 ```sh
 git clone https://github.com/sultanov-solutions/DockerDevEnvioriment.git devkit && cd devkit
-./init.sh                         # .env with secrets, a free subnet, storage/ directories
+./init.sh                         # .env with secrets, a free subnet, Storage/ directories
 docker compose run --rm mkcert    # issues a certificate for the hosts in mkcert-hosts.txt
 docker compose up -d
 ```
 
 Then, on the machine where the browser runs:
 
-1. Add `storage/Traefik/certs/rootCA.pem` to the trusted root certificates (Firefox keeps its own store, separate from the system one).
+1. Add `Storage/Traefik/certs/rootCA.pem` to the trusted root certificates (Firefox keeps its own store, separate from the system one).
 2. Add the hosts from `mkcert-hosts.txt` to the `hosts` file: `127.0.0.1` if Docker runs on the same machine, otherwise the IP of the machine or VM running Docker.
 
 Check: `https://traefik.alp/dashboard/` opens without a certificate warning.
 
 Without a shell: copy `.env.example` to `.env`, replace every `__GENERATE__` with your own value
-(`GARAGE_RPC_SECRET`: exactly 64 hex characters), and create the `storage/Traefik/certs` directory.
+(`GARAGE_RPC_SECRET`: exactly 64 hex characters), and create the `Storage/Traefik/certs` directory.
 
 ## Layout
 
@@ -81,10 +81,10 @@ Without a shell: copy `.env.example` to `.env`, replace every `__GENERATE__` wit
 | `mkcert-hosts.txt` | the list of hosts for the certificate | yes |
 | `Containers/` | the Dockerfile of every service and image, configs | yes |
 | `Sites/` | default location for projects (`SITES_PATH`) | no |
-| `storage/` | certificates, Postgres dumps and init scripts | no |
+| `Storage/` | certificates, Postgres dumps and init scripts | no |
 
 The data of all services (databases, RabbitMQ, Mailpit, Garage, Forgejo, Portainer) and the build caches live
-in named Docker volumes rather than in `storage/`, so they behave the same on every OS.
+in named Docker volumes rather than in `Storage/`, so they behave the same on every OS.
 
 ## Configuration: `.env`
 
@@ -200,7 +200,7 @@ On shared folders (vboxsf, a Windows drive in WSL) file change events do not arr
 
 ## Certificates
 
-- The local certificate authority and the certificate are in `storage/Traefik/certs`.
+- The local certificate authority and the certificate are in `Storage/Traefik/certs`.
 - `rootCA.pem` is installed as trusted on every machine that opens the sites.
 - Never share `rootCA-key.pem`: it can sign a certificate for any site.
 - Reissue after editing `mkcert-hosts.txt`: `docker compose run --rm mkcert`. Traefik picks up the new certificate on its own; the certificate authority stays the same.
@@ -210,7 +210,7 @@ On shared folders (vboxsf, a Windows drive in WSL) file change events do not arr
 
 List of volumes: `docker volume ls`; a volume is named `<COMPOSE_PROJECT_NAME>_<volume>`.
 
-Databases are best moved as dumps. The `storage/PgSQL/tmp` directory is visible in the container as `/var/tmp-l`:
+Databases are best moved as dumps. The `Storage/PgSQL/tmp` directory is visible in the container as `/var/tmp-l`:
 
 ```sh
 docker compose exec postgres sh -c 'pg_dump -U pgsql -Fc shop > /var/tmp-l/shop.dump'
@@ -226,14 +226,14 @@ docker run --rm -v devkit_forgejo_data:/v -v "$PWD":/b alpine tar xzf /b/forgejo
 
 Moving to another machine: copy the environment directory together with `.env` and `docker-compose.override.yml`,
 move the volumes you need, and run `docker compose up -d`. If the uid/gid differ:
-update `USER_ID`, `GROUP_ID`, `SHARED_GID` and run `sudo chown -R <uid>:<gid> storage`.
+update `USER_ID`, `GROUP_ID`, `SHARED_GID` and run `sudo chown -R <uid>:<gid> Storage`.
 
 Removing everything including data: `docker compose --profile '*' down -v`.
 
 ## First-time service setup
 
 **PostgreSQL.** Superuser and password: `PGSQL_ROOT_USER`, `PGSQL_ROOT_PASSWORD`.
-`*.sql` and `*.sh` files from `storage/PgSQL/init` run once, when an empty database is created.
+`*.sql` and `*.sh` files from `Storage/PgSQL/init` run once, when an empty database is created.
 
 **MySQL.** User `root`, password `MYSQL_ROOT_PASSWORD`. Shell: `docker compose exec mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"'`.
 
