@@ -8,3 +8,11 @@ include:
   - ${SITES_PATH}/example/compose.yml
   # - ${SITES_PATH}/frozen-project/compose.yml
 
+# Database ports are published on 127.0.0.1 only. To let another network reach one,
+# add a second binding on that interface's address (it is appended to the base one):
+#
+# services:
+#   postgres:
+#     ports:
+#       - "10.0.0.5:${PGSQL_PORT:-5432}:5432"
+
