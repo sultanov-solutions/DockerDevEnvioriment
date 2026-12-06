@@ -53,20 +53,20 @@
 
 ```sh
 git clone https://github.com/sultanov-solutions/DockerDevEnvioriment.git devkit && cd devkit
-./init.sh                         # .env с секретами, свободная подсеть, каталоги storage/
+./init.sh                         # .env с секретами, свободная подсеть, каталоги Storage/
 docker compose run --rm mkcert    # выпускает сертификат для хостов из mkcert-hosts.txt
 docker compose up -d
 ```
 
 Затем на машине, где открыт браузер:
 
-1. Добавить `storage/Traefik/certs/rootCA.pem` в доверенные корневые сертификаты (Firefox хранит их отдельно от системы).
+1. Добавить `Storage/Traefik/certs/rootCA.pem` в доверенные корневые сертификаты (Firefox хранит их отдельно от системы).
 2. Прописать хосты из `mkcert-hosts.txt` в файл `hosts`: `127.0.0.1`, если Docker на этой же машине, иначе IP машины или виртуалки с Docker.
 
 Проверка: `https://traefik.alp/dashboard/` открывается без предупреждения о сертификате.
 
 Без shell: скопировать `.env.example` в `.env`, заменить каждое `__GENERATE__` своим значением
-(`GARAGE_RPC_SECRET`: ровно 64 hex-символа), создать каталог `storage/Traefik/certs`.
+(`GARAGE_RPC_SECRET`: ровно 64 hex-символа), создать каталог `Storage/Traefik/certs`.
 
 ## Структура
 
@@ -81,10 +81,10 @@ docker compose up -d
 | `mkcert-hosts.txt` | список хостов для сертификата | да |
 | `Containers/` | Dockerfile каждого сервиса и образа, конфиги | да |
 | `Sites/` | место для проектов по умолчанию (`SITES_PATH`) | нет |
-| `storage/` | сертификаты, дампы и init-скрипты Postgres | нет |
+| `Storage/` | сертификаты, дампы и init-скрипты Postgres | нет |
 
 Данные всех сервисов (базы, RabbitMQ, Mailpit, Garage, Forgejo, Portainer) и кэши сборки лежат
-в именованных томах Docker, а не в `storage/`: так они работают одинаково на любой ОС.
+в именованных томах Docker, а не в `Storage/`: так они работают одинаково на любой ОС.
 
 ## Настройка: `.env`
 
@@ -200,7 +200,7 @@ WebSocket через Traefik работает без настроек. Dev-се�
 
 ## Сертификаты
 
-- Локальный центр сертификации и сертификат лежат в `storage/Traefik/certs`.
+- Локальный центр сертификации и сертификат лежат в `Storage/Traefik/certs`.
 - `rootCA.pem` устанавливается в доверенные на каждой машине, с которой открывают сайты.
 - `rootCA-key.pem` никому не передавать: им можно подписать сертификат для любого сайта.
 - Перевыпуск после правки `mkcert-hosts.txt`: `docker compose run --rm mkcert`. Traefik подхватит новый сертификат сам, центр сертификации остаётся прежним.
@@ -210,7 +210,7 @@ WebSocket через Traefik работает без настроек. Dev-се�
 
 Список томов: `docker volume ls`, имя тома: `<COMPOSE_PROJECT_NAME>_<том>`.
 
-Базы надёжнее переносить дампом. Каталог `storage/PgSQL/tmp` виден в контейнере как `/var/tmp-l`:
+Базы надёжнее переносить дампом. Каталог `Storage/PgSQL/tmp` виден в контейнере как `/var/tmp-l`:
 
 ```sh
 docker compose exec postgres sh -c 'pg_dump -U pgsql -Fc shop > /var/tmp-l/shop.dump'
@@ -226,14 +226,14 @@ docker run --rm -v devkit_forgejo_data:/v -v "$PWD":/b alpine tar xzf /b/forgejo
 
 Перенос на другую машину: скопировать каталог окружения с `.env` и `docker-compose.override.yml`,
 перенести нужные тома, выполнить `docker compose up -d`. Если uid/gid другие:
-поправить `USER_ID`, `GROUP_ID`, `SHARED_GID` и выполнить `sudo chown -R <uid>:<gid> storage`.
+поправить `USER_ID`, `GROUP_ID`, `SHARED_GID` и выполнить `sudo chown -R <uid>:<gid> Storage`.
 
 Полное удаление вместе с данными: `docker compose --profile '*' down -v`.
 
 ## Первичная настройка сервисов
 
 **PostgreSQL.** Суперпользователь и пароль: `PGSQL_ROOT_USER`, `PGSQL_ROOT_PASSWORD`.
-Файлы `*.sql` и `*.sh` из `storage/PgSQL/init` выполняются один раз, при создании пустой базы.
+Файлы `*.sql` и `*.sh` из `Storage/PgSQL/init` выполняются один раз, при создании пустой базы.
 
 **MySQL.** Пользователь `root`, пароль `MYSQL_ROOT_PASSWORD`. Консоль: `docker compose exec mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"'`.
 

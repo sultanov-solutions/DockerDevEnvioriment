@@ -1,5 +1,5 @@
 .env
-storage/
+Storage/
 docker-compose.override.yml
 Sites/*
 !Sites/.gitkeep
